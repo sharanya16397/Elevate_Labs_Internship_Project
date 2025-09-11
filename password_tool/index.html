@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Password Strength Analyzer</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    input, button { padding: 10px; margin: 5px; }
+    .result { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Password Strength Analyzer</h1>
+  <input type="text" id="password" placeholder="Enter password" />
+  <button onclick="checkPassword()">Check</button>
+
+  <div class="result" id="result"></div>
+
+  <h2>History</h2>
+  <button onclick="loadHistory()">Show Last 10</button>
+  <ul id="history"></ul>
+
+  <script>
+    async function checkPassword() {
+      const pwd = document.getElementById("password").value;
+      const res = await fetch(`http://127.0.0.1:8000/check/${pwd}`);
+      const data = await res.json();
+      document.getElementById("result").innerHTML =
+        `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    }
+
+    async function loadHistory() {
+      const res = await fetch("http://127.0.0.1:8000/history");
+      const data = await res.json();
+      const list = document.getElementById("history");
+      list.innerHTML = "";
+      data.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `Password: ${item[1]}, Score: ${item[2]}, Breached: ${item[3]}`;
+        list.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
